@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Zakaria ALAzANI للشحن والتفريغ</title>
+<script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+  body{background:#f1f5f9;color:#0f172a;padding-bottom:72px}
+  header{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+  .brand{display:flex;align-items:center;gap:8px}
+  .brand svg{width:46px;height:46px;flex-shrink:0}
+  .brand h1{font-size:14px;line-height:1.2}
+  .brand small{font-size:10px;color:#fbbf24;display:block}
+  .badge{font-size:10px;padding:4px 7px;border-radius:20px;background:#10b981;color:#fff;white-space:nowrap}
+  .badge.off{background:#ef4444}
+  .profile-bar{background:#fff;padding:6px 10px;display:flex;gap:6px;align-items:center;border-bottom:1px solid #e2e8f0}
+  .profile-bar input,.profile-bar select{padding:6px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;width:100%}
+  main{padding:10px;max-width:750px;margin:auto}
+  .card{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+  .card h2{font-size:15px;margin-bottom:8px;color:#1e3a8a;border-right:4px solid #f59e0b;padding-right:8px}
+  label{display:block;font-size:12px;font-weight:600;margin:6px 0 3px}
+  input,select,textarea{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;background:#fff}
+  button{cursor:pointer;border:none;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700}
+  .btn-primary{background:#1e3a8a;color:#fff;width:100%;margin-top:8px}
+  .btn-green{background:#16a34a;color:#fff}
+  .btn-orange{background:#f59e0b;color:#fff}
+  .btn-red{background:#dc2626;color:#fff}
+  .btn-gray{background:#64748b;color:#fff}
+  .btn-sm{padding:6px 9px;font-size:12px;width:auto}
+  .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;text-align:center}
+  .stat b{display:block;font-size:16px;color:#1e3a8a}
+  .stat span{font-size:11px;color:#475569}
+  .item{border:1px solid #e2e8f0;border-radius:10px;padding:8px;margin-bottom:6px;background:#fff}
+  .item.loaded{border-right:5px solid #16a34a;background:#f0fdf4}
+  .item.pending{border-right:5px solid #f59e0b;background:#fffbeb}
+  .item-top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px}
+  .item-sub{font-size:11px;color:#475569;margin-top:3px;line-height:1.5}
+  .pill{font-size:10px;padding:2px 7px;border-radius:12px;color:#fff}
+  .pill.local{background:#0ea5e9}.pill.travel{background:#8b5cf6}.pill.loaded{background:#16a34a}.pill.pending{background:#d97706}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;z-index:100;height:56px}
+  nav button{flex:1;background:none;color:#64748b;padding:6px 2px;font-size:10px;border-radius:0;white-space:nowrap;font-weight:600}
+  nav button.active{color:#1e3a8a;font-weight:800;border-top:3px solid #f59e0b}
+  .tab{display:none}.tab.active{display:block}
+  .chat-box{height:300px;overflow-y:auto;background:#efeae2;border-radius:10px;padding:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:5px}
+  .msg{max-width:85%;padding:7px 9px;border-radius:12px;font-size:12px;word-break:break-word}
+  .msg.me{align-self:flex-start;background:#dcf8c6}
+  .msg.other{align-self:flex-end;background:#fff}
+  .msg small{display:block;font-size:9px;color:#64748b;margin-top:2px}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:200;padding:10px}
+  .modal.open{display:flex}
+  .modal-box{background:#fff;border-radius:14px;padding:14px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
+  #reportArea{background:#fff;padding:12px;color:#000}
+  #reportArea table{width:100%;border-collapse:collapse;margin-top:8px;font-size:11px}
+  #reportArea th,#reportArea td{border:1px solid #999;padding:4px;text-align:center}
+  #reportArea th{background:#e2e8f0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 64 64" fill="none">
+      <circle cx="32" cy="32" r="30" fill="#fbbf24"/>
+      <path d="M10 38h44l-6 10H16l-6-10z" fill="#0f172a"/>
+      <rect x="20" y="24" width="24" height="12" fill="#1e3a8a"/>
+      <rect x="28" y="16" width="8" height="8" fill="#1e3a8a"/>
+      <path d="M8 50c4 3 8 3 12 0s8-3 12 0 8 3 12 0 8-3 12 0" stroke="#1e3a8a" stroke-width="3" fill="none"/>
+    </svg>
+    <div>
+      <h1>Zakaria ALAzANI</h1>
+      <small>للشحن والتفريغ</small>
+    </div>
+  </div>
+  <span id="netBadge" class="badge">متصل</span>
+</header>
+
+<div class="profile-bar">
+  <input id="userName" placeholder="اسم الموظف" style="flex:1.2">
+  <select id="userRole" style="flex:1">
+    <option value="admin">المسؤول (زكريا)</option>
+    <option value="gate">موظف البوابة</option>
+    <option value="ship">تحت الباخرة</option>
+  </select>
+</div>
+
+<main>
+  <section id="tab-gate" class="tab active">
+    <div class="card">
+      <h2>تسجيل قاطرة جديدة (البوابة)</h2>
+      <label>رقم أمر التحميل (فريد لا يتكرر)</label>
+      <input id="orderNo" placeholder="مثال: ORD-1001">
+      <label>رقم القاطرة (يمكن تكراره)</label>
+      <input id="truckNo" placeholder="مثال: 12345">
+      <label>اسم السائق</label>
+      <input id="driverName" placeholder="اسم السائق">
+      <label>رقم السائق</label>
+      <input id="driverPhone" type="tel" placeholder="77xxxxxxx">
+      <button class="btn-primary" onclick="saveGate()">حفظ في قاعدة البيانات</button>
+    </div>
+    <div class="card">
+      <h2>آخر القواطر المسجلة</h2>
+      <div id="gateList"></div>
+    </div>
+  </section>
+
+  <section id="tab-shipEmp" class="tab">
+    <div class="card">
+      <h2>البحث وتأكيد التحميل (تحت الباخرة)</h2>
+      <label>أدخل رقم القاطرة للبحث</label>
+      <input id="searchTruck" placeholder="ابحث برقم القاطرة..." oninput="renderShipEmp()">
+      <div id="shipEmpList" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <section id="tab-admin" class="tab">
+    <div class="card">
+      <h2>بيانات الباخرة (تُدخل مرة واحدة)</h2>
+      <label>اسم الباخرة</label>
+      <input id="shipName" placeholder="اسم الباخرة">
+      <label>الكمية الكلية للباخرة</label>
+      <input id="totalQty" type="number" placeholder="مثال: 5000">
+      <label>متوسط حمولة القاطرة الواحدة</label>
+      <input id="avgLoad" type="number" placeholder="مثال: 25">
+      <button class="btn-primary" onclick="saveShip()">حفظ / تحديث الباخرة</button>
+      <div id="statsBox" class="stats"></div>
+    </div>
+
+    <div class="card">
+      <h2>إدارة القواطر والتقارير</h2>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn-orange btn-sm" onclick="exportPDF()">تصدير تقرير PDF</button>
+        <button class="btn-gray btn-sm" onclick="backupData()">نسخة احتياطية</button>
+        <button class="btn-gray btn-sm" onclick="restoreData()">استيراد نسخة</button>
+      </div>
+      <div id="adminList"></div>
+    </div>
+  </section>
+
+  <section id="tab-chat" class="tab">
+    <div class="card">
+      <h2>المحادثات الخاصة بين الموظفين</h2>
+      <label>إرسال إلى:</label>
+      <select id="chatTo">
+        <option value="الكل">الكل (مجموعة العمل)</option>
+        <option value="زكريا العزاني">زكريا العزاني (المسؤول)</option>
+        <option value="موظف البوابة">موظف البوابة</option>
+        <option value="موظف تحت الباخرة">موظف تحت الباخرة</option>
+      </select>
+      <div id="chatBox" class="chat-box"></div>
+      <div class="row">
+        <input id="chatInput" placeholder="اكتب رسالتك..." style="flex:1">
+        <button class="btn-green" onclick="sendMsg()">إرسال</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button id="nav-gate" class="active" onclick="showTab('gate')">البوابة</button>
+  <button id="nav-shipEmp" onclick="showTab('shipEmp')">تحت الباخرة</button>
+  <button id="nav-admin" onclick="showTab('admin')">الباخرة والتقارير</button>
+  <button id="nav-chat" onclick="showTab('chat')">المحادثات</button>
+</nav>
+
+<div id="editModal" class="modal">
+  <div class="modal-box">
+    <h2 style="margin-bottom:8px">تعديل بيانات القاطرة</h2>
+    <input type="hidden" id="editId">
+    <label>رقم أمر التحميل</label><input id="editOrder">
+    <label>رقم القاطرة</label><input id="editTruck">
+    <label>اسم السائق</label><input id="editDriver">
+    <label>رقم السائق</label><input id="editPhone">
+    <label>الحالة</label>
+    <select id="editStatus"><option value="pending">لم يتم التحميل</option><option value="loaded">تم التحميل</option></select>
+    <label>الوجهة</label>
+    <select id="editDest"><option value="">--</option><option value="local">محلي</option><option value="travel">سفري</option></select>
+    <div class="row" style="margin-top:10px">
+      <button class="btn-green" style="flex:1" onclick="saveEdit()">حفظ التعديل</button>
+      <button class="btn-gray" style="flex:1" onclick="closeModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="reportArea" style="display:none"></div>
+
+<script>
+const DB = { ships: {}, trucks: {}, messages: {}, activeShipId: localStorage.getItem('activeShipId') || '' };
+let ROOM = { get: () => ({ map: () => ({ on: ()=>{} }), get: () => ({ put: ()=>{} }), on: ()=>{} }) };
+
+try {
+  if (typeof Gun !== 'undefined') {
+    const gunInstance = Gun({
+      peers: ['https://relay.peer.ooo/gun','https://peer.wallie.io/gun']
+    });
+    ROOM = gunInstance.get('zakaria_alazani_discharge_v2');
+  }
+} catch(e) { console.log('Offline mode', e); }
+
+function saveLocal(){
+  localStorage.setItem('zakaria_db_v4', JSON.stringify({
+    ships: DB.ships, trucks: DB.trucks, messages: DB.messages, activeShipId: DB.activeShipId
+  }));
+}
+function loadLocal(){
+  try{
+    const d = JSON.parse(localStorage.getItem('zakaria_db_v4') || '{}');
+    if(d.ships) DB.ships = d.ships;
+    if(d.trucks) DB.trucks = d.trucks;
+    if(d.messages) DB.messages = d.messages;
+    if(d.activeShipId) DB.activeShipId = d.activeShipId;
+  }catch(e){}
+}
+
+function initGun(){
+  try{
+    ROOM.get('ships').map().on((data, key) => {
+      if(!data || data === null) return;
+      DB.ships[key] = data; saveLocal(); renderAll();
+    });
+    ROOM.get('trucks').map().on((data, key) => {
+      if(!data || data === null) return;
+      DB.trucks[key] = data; saveLocal(); renderAll();
+    });
+    ROOM.get('messages').map().on((data, key) => {
+      if(!data || data === null) return;
+      DB.messages[key] = data; saveLocal(); renderChat();
+    });
+    ROOM.get('meta').get('activeShipId').on(val => {
+      if(val){ DB.activeShipId = val; localStorage.setItem('activeShipId', val); saveLocal(); renderAll(); }
+    });
+  }catch(e){}
+}
+
+window.addEventListener('online', ()=>{ document.getElementById('netBadge').textContent='متصل'; document.getElementById('netBadge').classList.remove('off'); });
+window.addEventListener('offline', ()=>{ document.getElementById('netBadge').textContent='بدون نت (محلي)'; document.getElementById('netBadge').classList.add('off'); });
+
+const userNameEl = document.getElementById('userName');
+const userRoleEl = document.getElementById('userRole');
+userNameEl.value = localStorage.getItem('userName') || 'زكريا العزاني';
+userRoleEl.value = localStorage.getItem('userRole') || 'admin';
+userNameEl.onchange = ()=> { localStorage.setItem('userName', userNameEl.value); renderChat(); };
+userRoleEl.onchange = ()=> localStorage.setItem('userRole', userRoleEl.value);
+
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+}
+
+function saveGate(){
+  const orderNo = document.getElementById('orderNo').value.trim();
+  const truckNo = document.getElementById('truckNo').value.trim();
+  const driverName = document.getElementById('driverName').value.trim();
+  const driverPhone = document.getElementById('driverPhone').value.trim();
+  if(!orderNo || !truckNo || !driverName) return alert('يرجى ملء رقم أمر التحميل ورقم القاطرة واسم السائق');
+
+  const exists = Object.values(DB.trucks).some(t => !t.deleted && t.orderNo === orderNo);
+  if(exists) return alert('⚠️ رقم أمر التحميل ('+orderNo+') مسجل مسبقاً! لا يُسمح بتكراره.');
+
+  const id = 'tr_' + Date.now();
+  const data = {
+    id, orderNo, truckNo, driverName, driverPhone,
+    status: 'pending', destination: '',
+    shipId: DB.activeShipId || '',
+    createdAt: Date.now(), deleted: false
+  };
+  DB.trucks[id] = data; saveLocal();
+  try{ ROOM.get('trucks').get(id).put(data); }catch(e){}
+
+  document.getElementById('orderNo').value='';
+  document.getElementById('truckNo').value='';
+  document.getElementById('driverName').value='';
+  document.getElementById('driverPhone').value='';
+  alert('✅ تم حفظ القاطرة بنجاح');
+  renderAll();
+}
+
+function renderGateList(){
+  const list = Object.values(DB.trucks).filter(t=>!t.deleted).sort((a,b)=>b.createdAt-a.createdAt).slice(0,15);
+  document.getElementById('gateList').innerHTML = list.length ? list.map(t=>`
+    <div class="item ${t.status}">
+      <div class="item-top">
+        <span>🚛 قاطرة: ${t.truckNo}</span>
+        <span class="pill ${t.status}">${t.status==='loaded'?'تم التحميل':'لم يتم'}</span>
+      </div>
+      <div class="item-sub">
+        أمر التحميل: <b>${t.orderNo}</b> | السائق: ${t.driverName} (${t.driverPhone||'-'})
+      </div>
+    </div>`).join('') : '<p style="color:#64748b;font-size:12px">لا توجد سجلات بعد</p>';
+}
+
+function renderShipEmp(){
+  const q = (document.getElementById('searchTruck').value || '').trim().toLowerCase();
+  let list = Object.values(DB.trucks).filter(t=>!t.deleted);
+  if(q) list = list.filter(t => (t.truckNo||'').toLowerCase().includes(q) || (t.orderNo||'').toLowerCase().includes(q));
+  list.sort((a,b)=>b.createdAt-a.createdAt);
+  document.getElementById('shipEmpList').innerHTML = list.length ? list.map(t=>`
+    <div class="item ${t.status}">
+      <div class="item-top">
+        <span>🚛 ${t.truckNo} — ${t.driverName}</span>
+        <span class="pill ${t.status}">${t.status==='loaded'?'تم التحميل ✓':'بانتظار التحميل'}</span>
+      </div>
+      <div class="item-sub">
+        أمر التحميل: <b>${t.orderNo}</b> | هاتف: ${t.driverPhone||'-'}
+        ${t.destination ? ` | الوجهة: <span class="pill ${t.destination}">${t.destination==='local'?'محلي':'سفري'}</span>` : ''}
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn-green btn-sm" onclick="markLoaded('${t.id}','local')">تم التحميل - محلي</button>
+        <button class="btn-orange btn-sm" onclick="markLoaded('${t.id}','travel')">تم التحميل - سفري</button>
+        <button class="btn-gray btn-sm" onclick="markLoaded('${t.id}','pending')">إرجاع كـ لم يتم</button>
+      </div>
+    </div>`).join('') : '<p style="color:#64748b;font-size:12px">لا توجد نتائج مطابقة</p>';
+}
+
+function markLoaded(id, dest){
+  if(!DB.trucks[id]) return;
+  const t = DB.trucks[id];
+  if(dest === 'pending'){
+    t.status = 'pending'; t.destination = '';
+  } else {
+    t.status = 'loaded'; t.destination = dest; t.loadedAt = Date.now();
+  }
+  saveLocal();
+  try{ ROOM.get('trucks').get(id).put(t); }catch(e){}
+  renderAll();
+}
+
+function saveShip(){
+  const shipName = document.getElementById('shipName').value.trim();
+  const totalQty = parseFloat(document.getElementById('totalQty').value) || 0;
+  const avgLoad = parseFloat(document.getElementById('avgLoad').value) || 0;
+  if(!shipName) return alert('يرجى إدخال اسم الباخرة');
+  const id = DB.activeShipId || ('ship_' + Date.now());
+  const ship = { id, shipName, totalQty, avgLoad, createdAt: Date.now(), deleted: false };
+  DB.ships[id] = ship;
+  DB.activeShipId = id;
+  localStorage.setItem('activeShipId', id);
+  saveLocal();
+  try{
+    ROOM.get('ships').get(id).put(ship);
+    ROOM.get('meta').get('activeShipId').put(id);
+  }catch(e){}
+  alert('✅ تم حفظ بيانات الباخرة: ' + shipName);
+  renderAll();
+}
+
+function calcStats(){
+  const ship = DB.ships[DB.activeShipId];
+  const trucks = Object.values(DB.trucks).filter(t=>!t.deleted && (!ship || !t.shipId || t.shipId===ship.id));
+  const loaded = trucks.filter(t=>t.status==='loaded');
+  const pending = trucks.filter(t=>t.status!=='loaded');
+  const totalQty = ship ? Number(ship.totalQty || 0) : 0;
+  const avgLoad = ship ? Number(ship.avgLoad || 0) : 0;
+  const dischargedQty = avgLoad > 0 ? loaded.length * avgLoad : 0;
+  const remainingQty = Math.max(0, totalQty - dischargedQty);
+  const remainingTrucks = avgLoad > 0 ? Math.ceil(remainingQty / avgLoad) : 0;
+  return { ship, loaded, pending, totalQty, avgLoad, dischargedQty, remainingQty, remainingTrucks };
+}
+
+function renderAdmin(){
+  const s = calcStats();
+  if(s.ship){
+    document.getElementById('shipName').value = s.ship.shipName;
+    document.getElementById('totalQty').value = s.ship.totalQty;
+    document.getElementById('avgLoad').value = s.ship.avgLoad;
+  }
+  document.getElementById('statsBox').innerHTML = `
+    <div class="stat"><b>${s.ship ? s.ship.shipName : 'غير محددة'}</b><span>الباخرة النشطة</span></div>
+    <div class="stat"><b>${s.totalQty}</b><span>الكمية الكلية</span></div>
+    <div class="stat"><b>${s.loaded.length}</b><span>قواطر تم تحميلها</span></div>
+    <div class="stat"><b>${s.pending.length}</b><span>قواطر لم تُحمل</span></div>
+    <div class="stat"><b>${s.dischargedQty}</b><span>الكمية المُفرغة</span></div>
+    <div class="stat"><b>${s.remainingQty} (≈ ${s.remainingTrucks} قاطرة)</b><span>المتبقي في الباخرة</span></div>
+  `;
+  const list = Object.values(DB.trucks).filter(t=>!t.deleted).sort((a,b)=>b.createdAt-a.createdAt);
+  document.getElementById('adminList').innerHTML = list.map(t=>`
+    <div class="item ${t.status}">
+      <div class="item-top">
+        <span>${t.truckNo} - ${t.driverName}</span>
+        <span class="pill ${t.status}">${t.status==='loaded'?'تم':'لم يتم'}</span>
+      </div>
+      <div class="item-sub">أمر التحميل: ${t.orderNo} | ${t.destination==='local'?'محلي':t.destination==='travel'?'سفري':'-'}</div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn-orange btn-sm" onclick="openEdit('${t.id}')">تعديل</button>
+        <button class="btn-red btn-sm" onclick="delTruck('${t.id}')">حذف</button>
+      </div>
+    </div>`).join('');
+}
+
+function openEdit(id){
+  const t = DB.trucks[id]; if(!t) return;
+  document.getElementById('editId').value = id;
+  document.getElementById('editOrder').value = t.orderNo;
+  document.getElementById('editTruck').value = t.truckNo;
+  document.getElementById('editDriver').value = t.driverName;
+  document.getElementById('editPhone').value = t.driverPhone || '';
+  document.getElementById('editStatus').value = t.status;
+  document.getElementById('editDest').value = t.destination || '';
+  document.getElementById('editModal').classList.add('open');
+}
+function closeModal(){ document.getElementById('editModal').classList.remove('open'); }
+function saveEdit(){
+  const id = document.getElementById('editId').value;
+  const t = DB.trucks[id]; if(!t) return;
+  t.orderNo = document.getElementById('editOrder').value.trim();
+  t.truckNo = document.getElementById('editTruck').value.trim();
+  t.driverName = document.getElementById('editDriver').value.trim();
+  t.driverPhone = document.getElementById('editPhone').value.trim();
+  t.status = document.getElementById('editStatus').value;
+  t.destination = document.getElementById('editDest').value;
+  saveLocal();
+  try{ ROOM.get('trucks').get(id).put(t); }catch(e){}
+  closeModal();
+  renderAll();
+}
+function delTruck(id){
+  if(!confirm('هل أنت متأكد من حذف هذه القاطرة؟')) return;
+  const t = DB.trucks[id]; if(!t) return;
+  t.deleted = true;
+  saveLocal();
+  try{ ROOM.get('trucks').get(id).put(t); }catch(e){}
+  renderAll();
+}
+
+function renderChat(){
+  const box = document.getElementById('chatBox');
+  const me = userNameEl.value.trim() || 'موظف';
+  const msgs = Object.values(DB.messages).filter(m=>!m.deleted).sort((a,b)=>a.ts-b.ts);
+  box.innerHTML = msgs.map(m=>`
+    <div class="msg ${m.from===me?'me':'other'}">
+      <b>${m.from} ← ${m.to}</b><br>${m.text}
+      <small>${new Date(m.ts).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})}</small>
+    </div>`).join('');
+  box.scrollTop = box.scrollHeight;
+}
+function sendMsg(){
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim(); if(!text) return;
+  const id = 'msg_' + Date.now();
+  const msg = { id, from: userNameEl.value.trim() || 'موظف', to: document.getElementById('chatTo').value, text, ts: Date.now(), deleted: false };
+  DB.messages[id] = msg; saveLocal();
+  try{ ROOM.get('messages').get(id).put(msg); }catch(e){}
+  inp.value = '';
+  renderChat();
+}
+
+function exportPDF(){
+  const s = calcStats();
+  const trucks = Object.values(DB.trucks).filter(t=>!t.deleted).sort((a,b)=>a.createdAt-b.createdAt);
+  const area = document.getElementById('reportArea');
+  area.style.display = 'block';
+  area.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #1e3a8a;padding-bottom:8px;margin-bottom:10px">
+      <div>
+        <h2 style="color:#1e3a8a">Zakaria ALAzANI للشحن والتفريغ</h2>
+        <p style="font-size:12px">تقرير تفريغ الباخرة: <b>${s.ship ? s.ship.shipName : '---'}</b></p>
+      </div>
+      <div style="font-size:11px;text-align:left">التاريخ: ${new Date().toLocaleString('ar-YE')}</div>
+    </div>
+    <p style="font-size:12px;line-height:1.8">
+      الكمية الكلية: <b>${s.totalQty}</b> | متوسط حمولة القاطرة: <b>${s.avgLoad}</b> |
+      عدد القواطر المحمّلة: <b>${s.loaded.length}</b> | غير المحمّلة: <b>${s.pending.length}</b> |
+      الكمية المتبقية: <b>${s.remainingQty} (≈ ${s.remainingTrucks} قاطرة)</b>
+    </p>
+    <table>
+      <thead><tr><th>#</th><th>أمر التحميل</th><th>رقم القاطرة</th><th>السائق</th><th>الهاتف</th><th>الحالة</th><th>الوجهة</th></tr></thead>
+      <tbody>
+        ${trucks.map((t,i)=>`<tr>
+          <td>${i+1}</td><td>${t.orderNo}</td><td>${t.truckNo}</td>
+          <td>${t.driverName}</td><td>${t.driverPhone||'-'}</td>
+          <td>${t.status==='loaded'?'تم التحميل':'لم يتم'}</td>
+          <td>${t.destination==='local'?'محلي':t.destination==='travel'?'سفري':'-'}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  `;
+  if(window.html2pdf){
+    html2pdf().set({margin:8, filename:'تقرير_تفريغ_الباخرة.pdf'}).from(area).save().then(()=>{ area.style.display='none'; });
+  } else {
+    window.print();
+    area.style.display = 'none';
+  }
+}
+
+function backupData(){
+  const blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'zakaria_backup.json';
+  a.click();
+}
+function restoreData(){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json';
+  inp.onchange = e => {
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try{
+        const data = JSON.parse(ev.target.result);
+        Object.values(data.ships||{}).forEach(s=>{ DB.ships[s.id]=s; try{ROOM.get('ships').get(s.id).put(s);}catch(e){} });
+        Object.values(data.trucks||{}).forEach(t=>{ DB.trucks[t.id]=t; try{ROOM.get('trucks').get(t.id).put(t);}catch(e){} });
+        Object.values(data.messages||{}).forEach(m=>{ DB.messages[m.id]=m; try{ROOM.get('messages').get(m.id).put(m);}catch(e){} });
+        if(data.activeShipId){ DB.activeShipId=data.activeShipId; try{ROOM.get('meta').get('activeShipId').put(DB.activeShipId);}catch(e){} }
+        saveLocal(); renderAll(); alert('✅ تم استيراد البيانات');
+      }catch(err){ alert('ملف غير صالح'); }
+    };
+    reader.readAsText(file);
+  };
+  inp.click();
+}
+
+function renderAll(){
+  renderGateList();
+  renderShipEmp();
+  renderAdmin();
+  renderChat();
+}
+
+loadLocal();
+initGun();
+renderAll();
+</script>
+</body>
+</html>
